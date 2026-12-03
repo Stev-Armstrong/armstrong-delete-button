@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111016">
+<title>Delete Button | Armstrong Concept</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#111016;color:#f8f6fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px}
+main{width:min(100%,680px);text-align:center}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.05em;margin:0 0 22px}
+.stage{background:radial-gradient(ellipse at 20% 5%,#f6e8fc 0%,transparent 62%),linear-gradient(150deg,#f8f5fa,#edf1f6);display:grid;grid-template-columns:1fr 1fr;place-items:center;min-height:clamp(150px,33vw,290px);padding:16px 5px;border:1px solid white;border-radius:15px;box-shadow:0 22px 68px #0005}
+.trigger{position:relative;width:clamp(110px,31vw,228px);height:clamp(52px,10vw,94px);border:0;padding:0;background:none;color:#fff;cursor:pointer;isolation:isolate;--top:#9e43bc;--mid:#7b199d;--bottom:#52016d;--shadow:#66158266;--ring:#8638a3}
+.trigger.graphite{--top:#50515b;--mid:#30313b;--bottom:#191a22;--shadow:#1b20295c;--ring:#353640}
+.trigger:focus-visible{outline:2px solid var(--ring);outline-offset:8px;border-radius:100vw}
+.shell{position:absolute;inset:0;border-radius:100vw;background:linear-gradient(168deg,var(--top),var(--mid) 44%,var(--bottom));box-shadow:inset 0 1px 1px #ffffff80,inset 0 -2px 3px #0006,0 6px 12px var(--shadow);transform-origin:center}
+.words{position:absolute;left:38%;top:50%;translate:0 -50%;white-space:nowrap;font-weight:750;font-size:clamp(14px,3.3vw,28px);letter-spacing:.015em;text-shadow:0 1px 2px #0004}
+.words span{display:inline-block;transform-origin:center}
+.bin{position:absolute;left:24%;top:50%;translate:-50% -50%;width:clamp(13px,4.1vw,27px);height:clamp(17px,5vw,33px);transform-origin:50% 85%}
+.can{position:absolute;inset:22% 19% 3%;border:clamp(1.3px,.28vw,2.4px) solid currentColor;border-radius:2px 2px 28% 28%;transform:perspective(26px) rotateX(-13deg)}
+.can::after{content:"";position:absolute;inset:18% 34%;border-inline:1px solid #ffffff90;opacity:.8}
+.lid{position:absolute;top:13%;left:8%;width:84%;height:6%;border-radius:3px;background:currentColor;transform-origin:8% 50%}
+.lid::before{content:"";position:absolute;width:34%;height:210%;left:33%;bottom:100%;border:1.2px solid currentColor;border-bottom:0;border-radius:3px 3px 0 0}
+.ring{position:absolute;top:50%;left:50%;translate:-50% -50%;width:var(--diameter,54px);height:var(--diameter,54px);border-radius:50%;background:conic-gradient(from -90deg,var(--ring) var(--sweep,0%),transparent 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);opacity:0;pointer-events:none}
+@property --sweep{syntax:"<percentage>";inherits:false;initial-value:0%}
+.controls{margin-top:23px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;color:#c0b7ca;font-size:13px}
+.replay{background:#211c28;border:1px solid #51465c;color:#f8f6fc;border-radius:30px;padding:8px 14px;cursor:pointer;font:inherit}
+.replay:focus-visible{outline:2px solid #cb9be6;outline-offset:4px}
+footer{margin-top:27px;color:#ae9db9;font-size:10px;letter-spacing:.19em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Delete Button</h1>
+<div class="stage" aria-label="Animated delete buttons">
+  <button type="button" class="trigger" aria-label="Delete, violet demo">
+    <span class="shell" aria-hidden="true"></span>
+    <span class="words" aria-hidden="true"></span>
+    <span class="bin" aria-hidden="true"><span class="can"></span><span class="lid"></span></span>
+    <span class="ring" aria-hidden="true"></span>
+  </button>
+  <button type="button" class="trigger graphite" aria-label="Delete, graphite demo">
+    <span class="shell" aria-hidden="true"></span>
+    <span class="words" aria-hidden="true"></span>
+    <span class="bin" aria-hidden="true"><span class="can"></span><span class="lid"></span></span>
+    <span class="ring" aria-hidden="true"></span>
+  </button>
+</div>
+<div class="controls"><button class="replay" type="button">▶ Play both</button><span>Tap either button to try it.</span></div>
+<p class="sr" role="status"></p>
+<footer>Armstrong Concept</footer>
+</main>
+<script>
+const buttons = [...document.querySelectorAll('.trigger')];
+const status = document.querySelector('[role=status]');
+const replay = document.querySelector('.replay');
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const active = new WeakSet();
+let playingBoth = false;
+const easing = 'cubic-bezier(.22,.8,.22,1)';
+
+for (const button of buttons) {
+  const label = button.querySelector('.words');
+  for (const letter of 'Delete') {
+    const glyph = document.createElement('span');
+    glyph.textContent = letter;
+    label.append(glyph);
+  }
+  button.addEventListener('click', () => {
+    if (!playingBoth) play(button);
+  });
+}
+
+async function play(button) {
+  if (active.has(button)) return;
+  active.add(button);
+  button.setAttribute('aria-busy', 'true');
+  const shell = button.querySelector('.shell');
+  const bin = button.querySelector('.bin');
+  const lid = button.querySelector('.lid');
+  const can = button.querySelector('.can');
+  const ring = button.querySelector('.ring');
+  const glyphs = [...button.querySelector('.words').children];
+  const duration = 3040;
+  const ratio = button.clientHeight / button.clientWidth;
+  const base = button.getBoundingClientRect();
+  const mouth = bin.getBoundingClientRect();
+  button.style.setProperty('--diameter', (button.clientHeight + 10) + 'px');
+  const clock = ms => ms / duration;
+  const animate = (element, frames) => element.animate(frames, {duration});
+  let animations = [];
+  if (prefersReducedMotion.matches) {
+    animations = [shell.animate([{opacity:1},{opacity:.62},{opacity:1}], {duration:400})];
+  } else {
+    animations = [
+      animate(shell, [
+        {transform:'scale(1)',offset:0}, {transform:'scale(.96,.94)',offset:clock(95)},
+        {transform:'scale(1)',offset:clock(230)}, {transform:'scale(1)',offset:clock(1680),easing},
+        {transform:'scaleX('+ratio+')',offset:clock(1950)}, {transform:'scaleX('+ratio+')',offset:clock(2740),easing},
+        {transform:'scale(1)',offset:1}
+      ]),
+      animate(bin, [
+        {left:'24%',transform:'rotate(0deg)',offset:0,easing},
+        {left:'24%',transform:'rotate(15deg)',offset:clock(260)},
+        {left:'24%',transform:'rotate(15deg)',offset:clock(1530),easing},
+        {left:'50%',transform:'rotate(0deg)',offset:clock(1950)},
+        {left:'50%',transform:'rotate(0deg)',offset:clock(2740),easing},
+        {left:'24%',transform:'rotate(0deg)',offset:1}
+      ]),
+      animate(lid, [
+        {transform:'none',offset:0,easing},
+        {transform:'translateY(-90%) rotate(-65deg)',offset:clock(220)},
+        {transform:'translateY(-90%) rotate(-65deg)',offset:clock(1560),easing},
+        {transform:'none',offset:clock(1870)}, {transform:'none',offset:1}
+      ]),
+      animate(can, [
+        {background:'transparent',offset:0}, {background:'transparent',offset:clock(1320)},
+        {background:'#fff',offset:clock(1600)}, {background:'#fff',offset:clock(2370)},
+        {background:'transparent',offset:clock(2600)}, {background:'transparent',offset:1}
+      ]),
+      animate(ring, [
+        {opacity:0,'--sweep':'0%',offset:0}, {opacity:0,'--sweep':'0%',offset:clock(1950)},
+        {opacity:1,'--sweep':'0%',offset:clock(1970)},
+        {opacity:1,'--sweep':'100%',offset:clock(2530)},
+        {opacity:1,'--sweep':'100%',offset:clock(2690)},
+        {opacity:0,'--sweep':'100%',offset:clock(2840)}, {opacity:0,'--sweep':'100%',offset:1}
+      ])
+    ];
+    for (const [index, glyph] of glyphs.entries()) {
+      const box = glyph.getBoundingClientRect();
+      const delta = mouth.left + mouth.width * .55 - (box.left + box.width / 2);
+      const lift = base.height * .53;
+      const start = 510 + index * 124;
+      animations.push(animate(glyph, [
+        {transform:'none',opacity:1,offset:0},
+        {transform:'none',opacity:1,offset:clock(start)},
+        {transform:'translate('+delta*.45+'px,'+(-lift)+'px) rotate(-42deg)',opacity:1,offset:clock(start+180),easing:'ease-in'},
+        {transform:'translate('+delta+'px,'+(lift*.16)+'px) rotate(30deg) scale(.22)',opacity:0,offset:clock(start+410)},
+        {transform:'none',opacity:0,offset:clock(2840)},
+        {transform:'none',opacity:1,offset:1}
+      ]));
+    }
+  }
+  await Promise.allSettled(animations.map(animation => animation.finished));
+  active.delete(button);
+  button.removeAttribute('aria-busy');
+  status.textContent = button.getAttribute('aria-label') + ' complete.';
+}
+replay.addEventListener('click', async () => {
+  if (playingBoth || buttons.some(button => active.has(button))) return;
+  playingBoth = true;
+  replay.setAttribute('aria-disabled','true');
+  await play(buttons[0]);
+  await play(buttons[1]);
+  replay.removeAttribute('aria-disabled');
+  playingBoth = false;
+});
+</script>
+</body>
+</html>
